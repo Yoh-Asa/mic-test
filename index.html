@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マイク試験</title>
+<style>body{font:16px/1.6 sans-serif;margin:0 auto;max-width:480px;padding:16px}button{font-size:22px;font-weight:700;padding:20px;width:100%;border:0;border-radius:99px;background:#e8476f;color:#fff}#heard{font-size:26px;font-weight:700;min-height:1.6em}#log{font-size:13px;color:#666;word-break:break-all}</style></head>
+<body>
+<h2>マイク試験</h2>
+<p>赤いボタンを押して、次の言葉を話してください。<br>「ミルク80」「右5分」「左10分」</p>
+<button id="go">マイクを押して話す</button>
+<p id="heard" role="status"></p>
+<p id="alt"></p>
+<p>うまくいかない時は、この画面を撮ってください。</p>
+<p id="log"></p>
+<script>
+var R=window.SpeechRecognition||window.webkitSpeechRecognition,$=function(i){return document.getElementById(i)};
+function note(t){$('log').textContent+=' ['+t+']'}
+note('安全な接続 '+window.isSecureContext);note('読み取り機能 '+!!R);note(navigator.userAgent);
+$('go').onclick=function(){
+  if(!R){$('heard').textContent='このブラウザでは声が使えません';return}
+  var r=new R();r.lang='ja-JP';r.interimResults=true;r.maxAlternatives=5;
+  r.onstart=function(){$('heard').textContent='聞いています…';$('alt').textContent='';note('開始')};
+  r.onresult=function(e){
+    var s='',last=e.results[e.results.length-1];
+    for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;
+    $('heard').textContent=s;
+    if(last.isFinal){var a=[];for(var j=1;j<last.length;j++)a.push(last[j].transcript);$('alt').textContent=a.length?'ほかの候補: '+a.join(' / '):''}
+  };
+  r.onerror=function(e){$('heard').textContent='失敗しました';note('エラー '+e.error)};
+  r.onend=function(){note('終了')};
+  try{r.start()}catch(x){note('開始できません '+x.message)}
+};
+</script>
+</body></html>
